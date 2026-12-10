@@ -40,9 +40,11 @@ window.FRIARS = {
   // Extra charge added for mobile homes (the original form added $500). 0 = none.
   mobileHomeAddOn: 0,
 
-  // Efficiency slider on the estimate page: extra cost for the
-  // Standard / High / Premium tiers. null = "quoted at appointment".
-  upgradeAddOns: [0, null, null],
+  // Efficiency slider on the estimate page. It starts at the price above
+  // (standard efficiency) and slides up to that price + this percentage
+  // (premium efficiency), moving in $100 steps. 30 = up to 30% more.
+  efficiencyRangePct: 30,
+  efficiencyStep: 100,
 
   // Financing terms shown on the estimate (first one is the big headline number)
   financing: [

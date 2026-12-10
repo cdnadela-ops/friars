@@ -245,7 +245,7 @@
         <p>The more efficient, the more you save on energy.</p>
         <div class="slider">
           <span class="chip" id="chip"></span>
-          <input type="range" id="eff" min="0" max="2" step="1" value="0" aria-label="Efficiency level">
+          <input type="range" id="eff" aria-label="Efficiency level and price">
         </div>
         <div class="ends"><span>STANDARD</span><span>HIGH</span><span>PREMIUM</span></div>
         <div class="tier">
@@ -457,24 +457,30 @@
   }
   paintPrice(price);
 
-  /* efficiency slider */
-  var TIERS = {
-    seer: { lbl: 'Cooling efficiency', save: 'Energy savings vs. 10 SEER', tiers: [['14.3 SEER2', 30], ['16 SEER2', 38], ['20 SEER2', 50]] },
-    mini: { lbl: 'Cooling efficiency', save: 'Energy savings vs. 10 SEER', tiers: [['18 SEER2', 44], ['21 SEER2', 52], ['24 SEER2', 58]] },
-    afue: { lbl: 'Furnace efficiency', save: 'Fuel savings vs. 65% AFUE', tiers: [['80% AFUE', 19], ['96% AFUE', 32], ['98% AFUE', 34]] }
+  /* efficiency slider: price moves from standard (base price) to premium (base + efficiencyRangePct) */
+  var EFF = {
+    seer: { lbl: 'Cooling efficiency', save: 'Energy savings vs. 10 SEER', rate: [14.3, 20], unit: ' SEER2', dec: 1, pct: [30, 50] },
+    mini: { lbl: 'Cooling efficiency', save: 'Energy savings vs. 10 SEER', rate: [18, 24], unit: ' SEER2', dec: 1, pct: [44, 58] },
+    afue: { lbl: 'Furnace efficiency', save: 'Fuel savings vs. 65% AFUE', rate: [80, 98], unit: '% AFUE', dec: 0, pct: [19, 34] }
   }[ratingType];
-  $('ratingLbl').textContent = TIERS.lbl;
-  $('saveLbl').textContent = TIERS.save;
+  $('ratingLbl').textContent = EFF.lbl;
+  $('saveLbl').textContent = EFF.save;
+  var step = C.efficiencyStep || 100;
+  var steps = Math.max(1, Math.round(price * (C.efficiencyRangePct || 30) / 100 / step));
   var eff = $('eff'), chip = $('chip');
+  eff.min = price; eff.max = price + steps * step; eff.step = step; eff.value = price;
+  eff.setAttribute('aria-valuetext', C.money(price));
+  var lerp = function (r, t) { return r[0] + (r[1] - r[0]) * t; };
   function paintEff() {
-    var i = +eff.value, t = TIERS.tiers[i], add = (C.upgradeAddOns || [])[i];
-    var pct = i * 50;
+    var v = +eff.value, t = (v - price) / (steps * step), pct = t * 100;
     eff.style.setProperty('--p', pct + '%');
     chip.style.left = 'calc(' + pct + '% + ' + (13 - pct * 0.26) + 'px)';
-    $('rating').textContent = t[0];
-    $('save').textContent = t[1] + '%';
-    if (add === null || add === undefined) { chip.textContent = 'Quoted at visit'; paintPrice(price); }
-    else { chip.textContent = C.money(price + add); paintPrice(price + add); }
+    chip.textContent = C.money(v);
+    eff.setAttribute('aria-valuetext', C.money(v));
+    var r = lerp(EFF.rate, t);
+    $('rating').textContent = (EFF.dec ? r.toFixed(1) : Math.round(r)) + EFF.unit;
+    $('save').textContent = Math.round(lerp(EFF.pct, t)) + '%';
+    paintPrice(v);
   }
   eff.addEventListener('input', paintEff);
   paintEff();
