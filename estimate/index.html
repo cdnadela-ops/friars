@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Estimate | Friar's Heating & Air</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/brand.css">
+<style>
+  html { scroll-behavior: smooth; }
+  #book { scroll-margin-top: 96px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 700; color: var(--brown); letter-spacing: .01em; margin: 0; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+
+  /* hero */
+  .hero { text-align: center; padding: 48px 0 34px; }
+  .hero h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1; text-transform: uppercase; max-width: 820px; margin: 0 auto 12px; }
+  .hero h1 em { font-style: normal; color: var(--orange); }
+  .hero p { margin: 0; color: var(--muted); font-size: 17px; }
+
+  /* main grid */
+  .grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: 24px; align-items: start; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+
+  /* system card */
+  .gallery { position: relative; margin: 16px; border-radius: 12px; overflow: hidden; background: #efe6d8; aspect-ratio: 4 / 3.3; }
+  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; }
+  .slide.on { opacity: 1; }
+  .slide img { width: 100%; height: 100%; object-fit: cover; }
+  .slide.art { display: grid; place-items: center; background: linear-gradient(160deg, #f6efe4, #e9dcc7); }
+  .slide.art svg { width: 82%; height: auto; }
+  .gnav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,253,249,.92); color: var(--brown); display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow); }
+  .gnav.l { left: 10px; } .gnav.r { right: 10px; }
+  .gnav svg { width: 18px; height: 18px; }
+  .dots { position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.6); }
+  .dots i.on { background: var(--orange); }
+  .tag { position: absolute; top: 12px; left: 12px; background: var(--brown); color: #fff; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
+
+  .sys { padding: 4px 24px 22px; }
+  .sys h2 { font-size: 32px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge { font-family: var(--body); font-size: 13px; font-weight: 600; color: var(--olive-dark); background: #eef0e2; border: 1px solid #d8dcc0; padding: 3px 10px; border-radius: 999px; letter-spacing: 0; }
+  .specs { list-style: none; padding: 0; margin: 12px 0 16px; display: grid; gap: 8px; }
+  .specs li { display: flex; gap: 10px; font-size: 15px; line-height: 1.45; }
+  .specs svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--olive-dark); }
+  .when { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--cream); font-size: 14px; }
+  .when svg { width: 20px; height: 20px; color: var(--orange); flex: none; }
+
+  .co { display: flex; gap: 14px; align-items: center; padding: 18px 24px; border-top: 1px solid var(--line); }
+  .co img.lg { width: 86px; height: auto; flex: none; }
+  .co b { display: block; font-family: var(--display); font-size: 22px; color: var(--brown); font-weight: 700; }
+  .co small { display: block; color: var(--muted); font-size: 13px; }
+  .co .rating { height: 30px; width: auto; margin-top: 6px; }
+
+  /* estimate card */
+  .est { padding: 26px 26px 22px; position: relative; overflow: hidden; }
+  .est .hdr { display: flex; justify-content: space-between; align-items: center; }
+  .est .who { font-size: 13px; color: var(--muted); }
+  .monthly { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 4px; flex-wrap: wrap; }
+  .monthly .big { font-family: var(--display); font-weight: 700; font-size: clamp(64px, 9vw, 86px); line-height: .9; color: var(--brown); }
+  .monthly .mo { font-weight: 600; color: var(--brown); font-size: 18px; }
+  .monthly .term { font-size: 13px; color: var(--muted); }
+  .pricebox { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin-top: 14px; }
+  .pricebox small { display: block; font-size: 12px; color: var(--muted); }
+  .pricebox strong { display: block; font-size: 20px; color: var(--ink); font-weight: 700; }
+  .pricebox .alt { text-align: right; }
+  .pricebox .alt strong { font-size: 18px; }
+  .note { display: flex; justify-content: center; margin: 14px 0 4px; }
+  .note span { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 500; background: var(--cream); border: 1px solid var(--line); padding: 6px 12px; border-radius: 8px; }
+  .note svg { width: 15px; height: 15px; color: var(--olive-dark); }
+
+  .eff { margin-top: 22px; }
+  .eff h3 { font-family: var(--body); font-size: 16px; font-weight: 600; color: var(--ink); display: flex; gap: 8px; align-items: center; }
+  .eff h3 svg { width: 18px; height: 18px; color: var(--olive-dark); }
+  .eff p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+  .slider { position: relative; margin: 44px 4px 6px; }
+  .slider input { width: 100%; appearance: none; -webkit-appearance: none; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--orange) var(--p, 0%), var(--line) var(--p, 0%)); outline: none; cursor: pointer; }
+  .slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 6px solid var(--orange); box-shadow: var(--shadow); }
+  .slider input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 6px solid var(--orange); }
+  .slider input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--brown); outline-offset: 2px; }
+  .chip { position: absolute; top: -40px; transform: translateX(-50%); background: var(--brown); color: #fff; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 6px; white-space: nowrap; transition: left .25s ease; }
+  .chip::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--brown); }
+  .ends { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--muted); }
+  .tier { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .tier div { background: var(--cream); border-radius: 10px; padding: 12px 14px; }
+  .tier small { display: block; font-size: 12px; color: var(--muted); }
+  .tier b { font-size: 20px; color: var(--brown); }
+  .tier b.save { color: var(--olive-dark); }
+
+  .savings { margin-top: 22px; }
+  .savings ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+  .savings li { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 10px 12px; border: 1px dashed #d8c7b0; border-radius: 10px; opacity: 0; transform: translateX(14px); animation: slideIn .5s ease forwards; }
+  .savings li:nth-child(2) { animation-delay: .15s; } .savings li:nth-child(3) { animation-delay: .3s; }
+  .savings li svg { width: 20px; height: 20px; color: var(--orange); flex: none; }
+  @keyframes slideIn { to { opacity: 1; transform: none; } }
+  .savings p { font-size: 13px; color: var(--muted); margin: 10px 0 0; text-align: center; }
+
+  .cta { text-align: center; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .cta h3 { font-size: 28px; text-transform: uppercase; }
+  .cta p { margin: 6px auto 16px; color: var(--muted); font-size: 15px; max-width: 360px; }
+  .cta .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .fine { font-size: 11.5px; line-height: 1.55; color: var(--muted); margin: 18px 0 0; }
+
+  /* appointment */
+  section.block { padding: 64px 0 0; }
+  .appt { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+  .appt .ph { position: relative; min-height: 360px; }
+  .appt .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .appt .tx { padding: 40px 38px; }
+  .free { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .12em; color: #fff; background: var(--olive); padding: 4px 10px; border-radius: 6px; }
+  .appt h2 { font-size: clamp(34px, 4.5vw, 46px); text-transform: uppercase; margin: 10px 0 10px; line-height: 1; }
+  .appt p { color: var(--muted); margin: 0 0 14px; }
+  .ticks { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 9px; }
+  .ticks li { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+  .ticks svg { width: 20px; height: 20px; color: #fff; background: var(--orange); border-radius: 50%; padding: 3px; flex: none; }
+
+  .book { padding: 40px 32px; text-align: center; }
+  .book h2 { font-size: clamp(34px, 4.5vw, 46px); text-transform: uppercase; }
+  .book > p { color: var(--muted); margin: 8px auto 24px; max-width: 520px; }
+  .book iframe { width: 100%; min-height: 720px; border: 0; border-radius: 12px; background: #fff; }
+  .bookopts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: left; }
+  .bookopts a { display: flex; gap: 14px; align-items: center; text-decoration: none; padding: 18px; border-radius: 14px; border: 2px solid var(--line); background: #fff; transition: border-color .15s, transform .15s; }
+  .bookopts a:hover { border-color: var(--orange); transform: translateY(-2px); }
+  .bookopts .ic { width: 46px; height: 46px; border-radius: 12px; background: var(--orange-soft); color: var(--orange); display: grid; place-items: center; flex: none; }
+  .bookopts .ic svg { width: 22px; height: 22px; }
+  .bookopts b { display: block; font-size: 16px; color: var(--brown); }
+  .bookopts small { color: var(--muted); font-size: 13px; }
+
+  /* steps */
+  .steps { text-align: center; }
+  .steps h2 { font-size: clamp(34px, 4.5vw, 46px); text-transform: uppercase; margin-bottom: 26px; }
+  .steps .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
+  .steps .s { padding: 26px; }
+  .steps .n { font-family: var(--display); font-size: 54px; line-height: 1; color: var(--orange); }
+  .steps .s small { display: block; font-size: 12px; font-weight: 600; letter-spacing: .12em; color: var(--olive-dark); text-transform: uppercase; margin-top: 6px; }
+  .steps h3 { font-size: 26px; margin: 2px 0 8px; text-transform: uppercase; }
+  .steps p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+
+  /* faq */
+  .faq { display: grid; grid-template-columns: .8fr 1.2fr; gap: 40px; }
+  .faq h2 { font-size: clamp(34px, 4.5vw, 46px); text-transform: uppercase; line-height: 1; }
+  .faq .lead { color: var(--muted); margin: 12px 0 18px; }
+  details { border-bottom: 1px solid var(--line); }
+  details:first-child { border-top: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; padding: 18px 4px; font-weight: 600; color: var(--brown); display: flex; justify-content: space-between; gap: 14px; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 24px; font-weight: 400; color: var(--orange); transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 0 4px 18px; color: var(--muted); line-height: 1.6; font-size: 15px; }
+
+  /* trust band */
+  .band { margin-top: 64px; background: var(--brown); color: #f6e9d8; position: relative; overflow: hidden; }
+  .band::before { content: ""; position: absolute; inset: 0; background: url(../assets/hero.jpg) center / cover; opacity: .16; }
+  .band .wrap { position: relative; display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; padding-top: 60px; padding-bottom: 60px; align-items: center; }
+  .band h2 { color: #fff; font-size: clamp(36px, 5vw, 52px); text-transform: uppercase; line-height: 1; }
+  .band p { line-height: 1.7; margin: 14px 0 0; }
+  .band .pts { display: grid; gap: 12px; }
+  .band .pts div { display: flex; gap: 12px; align-items: center; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 14px 16px; font-weight: 500; }
+  .band .pts svg { width: 22px; height: 22px; color: var(--olive); flex: none; }
+
+  footer { background: var(--brown-ink); color: #cdb9a6; font-size: 13px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 22px; }
+  footer a { color: #fff; text-decoration: none; }
+
+  /* sticky mobile cta */
+  .mcta { display: none; }
+
+  @media (max-width: 900px) {
+    .grid, .appt, .faq, .band .wrap { grid-template-columns: 1fr; }
+    .appt .ph { min-height: 260px; }
+    .steps .row, .bookopts { grid-template-columns: 1fr; }
+    .faq { gap: 10px; }
+  }
+  @media (max-width: 560px) {
+    .hero { padding: 32px 0 24px; }
+    .est { padding: 22px 18px; }
+    .sys { padding: 4px 18px 18px; }
+    .co { padding: 16px 18px; }
+    .appt .tx, .book { padding: 28px 20px; }
+    .pricebox { grid-template-columns: 1fr 1fr; }
+    .pricebox > div:first-child { grid-column: 1 / -1; }
+    .pricebox .alt:nth-child(2) { text-align: left; }
+    .mcta { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(58,25,12,.08); }
+    .mcta .btn { flex: 1; font-size: 17px; padding: 12px; }
+    footer { padding-bottom: 76px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="https://friarsair.com" aria-label="Friar's Heating & Air home"><img src="../assets/logo.png" alt="Friar's Heating & Air"></a>
+  <div class="actions">
+    <a class="btn ghost hide-sm" href="#book">Book Now</a>
+    <a class="btn" data-tel href="tel:+16193171730">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+      Call Us
+    </a>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <h1 id="headline">Here is the system <em>we recommend</em></h1>
+    <p>Review your estimate and book a free appointment to confirm.</p>
+  </section>
+
+  <div class="grid">
+    <!-- SYSTEM -->
+    <article class="card">
+      <div class="gallery" id="gallery"></div>
+      <div class="sys">
+        <h2><span id="sysName">System</span> <span class="badge" id="sysBadge"></span></h2>
+        <ul class="specs" id="specs"></ul>
+        <div class="when"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="when">Fast scheduling available</span></div>
+      </div>
+      <div class="co">
+        <img class="lg" src="../assets/logo.png" alt="">
+        <div>
+          <b>Friar's Heating &amp; Air</b>
+          <small>Heating &amp; AC Service in San Diego, CA</small>
+          <a href="#" data-reviews target="_blank" rel="noopener"><img class="rating" src="../assets/google-rating.svg" alt="See our Google reviews"></a>
+        </div>
+      </div>
+    </article>
+
+    <!-- ESTIMATE -->
+    <article class="card est">
+      <div class="hdr"><span class="eyebrow">Your Estimate</span><span class="who" id="who"></span></div>
+      <div class="monthly"><span class="big" id="mo0">$0</span><span class="mo">/mo</span><span class="term" id="term0"></span></div>
+      <div class="pricebox">
+        <div><small>Estimated installed price</small><strong id="price">$0</strong></div>
+        <div class="alt"><strong id="mo1">$0/mo</strong><small id="term1"></small></div>
+        <div class="alt"><strong id="mo2">$0/mo</strong><small id="term2"></small></div>
+      </div>
+      <div class="note"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-9"/></svg>Includes equipment &amp; standard installation</span></div>
+
+      <div class="eff">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 1 8-1.4 5.5-5.5 10-9 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></svg>Efficiency Level</h3>
+        <p>The more efficient, the more you save on energy.</p>
+        <div class="slider">
+          <span class="chip" id="chip"></span>
+          <input type="range" id="eff" min="0" max="2" step="1" value="0" aria-label="Efficiency level">
+        </div>
+        <div class="ends"><span>STANDARD</span><span>HIGH</span><span>PREMIUM</span></div>
+        <div class="tier">
+          <div><small id="ratingLbl">Efficiency rating</small><b id="rating">—</b></div>
+          <div><small id="saveLbl">Est. energy savings</small><b class="save" id="save">—</b></div>
+        </div>
+      </div>
+
+      <div class="savings">
+        <span class="eyebrow">Additional savings</span>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Available utility &amp; manufacturer rebates</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Flexible financing to fit your budget</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>Friar's Comfort Club member perks</li>
+        </ul>
+        <p>We’ll apply any discounts you qualify for at your appointment.</p>
+      </div>
+
+      <div class="cta">
+        <h3>Free Measurement Appointment</h3>
+        <p>No obligation, 100% free. See which rebates and discounts you qualify for — schedule today.</p>
+        <div class="btns"><a class="btn" href="#book">Book Now</a><a class="btn olive" data-tel href="tel:+16193171730">Call Us</a></div>
+      </div>
+      <p class="fine">Because every home is different, we can’t give a final price until we perform in-home measurements and an inspection. Estimate includes equipment and standard installation. Additional items such as ductwork, electrical upgrades, or permits, if needed, are quoted separately. Discounts vary by system type and efficiency. Monthly payments are estimates based on approved credit and are not a financing offer. See <a data-fin href="#">financing</a> for current terms.</p>
+    </article>
+  </div>
+
+  <!-- APPOINTMENT -->
+  <section class="block">
+    <div class="card appt">
+      <div class="ph"><img src="../assets/hero.jpg" alt="Friar's Heating & Air service trucks"></div>
+      <div class="tx">
+        <span class="free">FREE</span>
+        <h2>Measurement Appointment</h2>
+        <p>To confirm your quote and make sure everything is accurate, we’ll need about 45 minutes to:</p>
+        <ul class="ticks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-9"/></svg>Examine your current units and ductwork</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-9"/></svg>Perform load calculations for accurate sizing</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-9"/></svg>Build options to fit your budget</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-9"/></svg>Plan and find financing</li>
+        </ul>
+        <a class="btn" href="#book">Book Appointment</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section class="block" id="book">
+    <div class="card book">
+      <h2>Select a Date &amp; Time</h2>
+      <p>To confirm your quote and make sure everything is accurate, book your free measurement appointment.</p>
+      <div id="bookArea"></div>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="block steps">
+    <h2>Simple 3-Step Process</h2>
+    <div class="row">
+      <div class="card s"><span class="n">01</span><small>Step 1</small><h3>Size &amp; Inspect</h3><p>Book a free in-home measurement with one of our HVAC techs to perform load calculations and examine ductwork.</p></div>
+      <div class="card s"><span class="n">02</span><small>Step 2</small><h3>Plan &amp; Budget</h3><p>After a thorough analysis, we confirm sizing and help you find financing options that fit your needs.</p></div>
+      <div class="card s"><span class="n">03</span><small>Step 3</small><h3>Install &amp; Enjoy</h3><p>Schedule your install date and bring true, year-round comfort into your home.</p></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block faq">
+    <div>
+      <span class="eyebrow">Questions?</span>
+      <h2>Frequently Asked Questions</h2>
+      <p class="lead">Still not sure? Call our team — we’re happy to help.</p>
+      <a class="btn olive" data-tel href="tel:+16193171730">Call (619) 317-1730</a>
+    </div>
+    <div>
+      <details open><summary>Do you offer financing?</summary><p>Yes. We offer financing options to fit a range of budgets and credit profiles. Your comfort advisor will walk you through current plans at your appointment.</p></details>
+      <details><summary>How fast can I have a new system installed?</summary><p>Most installs are completed in a single day, and we schedule quickly after your in-home estimate. Let us know your timeline and we’ll do our best to match it.</p></details>
+      <details><summary>What system is right for me?</summary><p>Every home needs a system sized specifically for it to run efficiently and keep you comfortable. We perform a thorough inspection and load calculation, then help you choose the right comfort and efficiency for your needs.</p></details>
+      <details><summary>What if I need ductwork?</summary><p>Most replacements don’t need new ductwork. During the in-home assessment we may find ducts that are kinked, crushed, leaking, or poorly designed. If so, we’ll explain what we found and quote any repairs separately.</p></details>
+      <details><summary>Do I need a permit?</summary><p>Your comfort advisor will explain the permit process and what applies to your installation.</p></details>
+      <details><summary>Will this help me save on my energy bills?</summary><p>Modern high-efficiency systems typically use much less energy than older units. Actual savings depend on your current system, the efficiency level you choose, and how you use it.</p></details>
+    </div>
+  </section>
+</div>
+
+<!-- TRUST -->
+<section class="band">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow" style="color:var(--olive)">Service that’s heavenly</span>
+      <h2>Trust us. Get it done right.</h2>
+      <p>Friar’s Heating &amp; Air is San Diego’s trusted HVAC contractor for heating, cooling, and AC installation across San Diego County. Veteran and family-owned with over 40 years of combined experience, our licensed technicians deliver fast, reliable service — while keeping costs affordable so every home stays comfortable year-round.</p>
+    </div>
+    <div class="pts">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-9"/></svg>40+ years of combined experience</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-9"/></svg>Veteran &amp; family-owned</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-9"/></svg>Outstanding customer service</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> Friar's Plumbing, Heating &amp; Air · San Diego, CA</span>
+    <span><a data-tel href="tel:+16193171730">(619) 317-1730</a> · <a href="https://friarsair.com" target="_blank" rel="noopener">friarsair.com</a></span>
+  </div>
+</footer>
+
+<div class="mcta"><a class="btn" href="#book">Book Now</a><a class="btn olive" data-tel href="tel:+16193171730">Call Us</a></div>
+
+<script src="../assets/config.js"></script>
+<script>
+(function () {
+  var C = window.FRIARS;
+  var q = new URLSearchParams(location.search);
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var $ = function (id) { return document.getElementById(id); };
+
+  var fname = (q.get('fname') || '').trim().slice(0, 40);
+  var sys = q.get('sys') === 'ductless' ? 'ductless' : 'central';
+  var fuel = q.get('fuel') === 'electric' ? 'electric' : 'gas';
+  var need = ['both', 'heat', 'cool'].indexOf(q.get('need')) > -1 ? q.get('need') : 'both';
+  var ton = Math.min(5, Math.max(2, parseInt(q.get('ton'), 10) || 3));
+  var zones = Math.min(6, Math.max(1, parseInt(q.get('zones'), 10) || 1));
+  var home = q.get('home') || '';
+  var when = q.get('when') || '';
+
+  /* brand links */
+  document.querySelectorAll('[data-tel]').forEach(function (a) { a.href = 'tel:' + C.phoneTel; });
+  document.querySelectorAll('[data-reviews]').forEach(function (a) { a.href = C.reviewsUrl; });
+  document.querySelectorAll('[data-fin]').forEach(function (a) { a.href = C.financingUrl; a.target = '_blank'; a.rel = 'noopener'; });
+  $('yr').textContent = new Date().getFullYear();
+
+  /* headline */
+  if (fname) {
+    $('headline').innerHTML = esc(fname) + ', here is the system <em>we recommend</em>';
+    document.title = fname + '’s Estimate | Friar\'s Heating & Air';
+    $('who').textContent = 'Prepared for ' + fname;
+  }
+
+  /* system description */
+  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-9"/></svg>';
+  var name, badge, specs, photos, ratingType;
+  var MINI = '<svg viewBox="0 0 400 300" fill="none"><rect x="40" y="40" width="320" height="86" rx="24" fill="#fff" stroke="#d9cbb6" stroke-width="3"/><rect x="66" y="98" width="268" height="10" rx="5" fill="#ecdfcc"/><circle cx="326" cy="66" r="5" fill="#cd511d"/><text x="66" y="74" font-family="Passion One, sans-serif" font-size="22" fill="#5a2714">FRIAR\'S</text><path d="M110 146c0 18-12 18-12 36M200 146c0 18-12 18-12 36M290 146c0 18-12 18-12 36" stroke="#a0aa74" stroke-width="5" stroke-linecap="round"/><rect x="132" y="206" width="136" height="74" rx="10" fill="#fff" stroke="#d9cbb6" stroke-width="3"/><circle cx="185" cy="243" r="25" stroke="#5a2714" stroke-width="3"/><path d="M185 220v46M162 243h46" stroke="#cd511d" stroke-width="2"/><path d="M226 222h28M226 232h28M226 242h28M226 252h28M226 262h28" stroke="#ecdfcc" stroke-width="3"/></svg>';
+
+  if (sys === 'ductless') {
+    name = 'Ductless Mini Split';
+    badge = zones + ' Zone' + (zones > 1 ? 's' : '');
+    specs = ['High-efficiency outdoor unit | Heat &amp; Cool', 'Quiet indoor unit' + (zones > 1 ? 's' : '') + ' — wall or floor mount', 'Remote &amp; smartphone control | Flexible install options'];
+    photos = [{ art: MINI, tag: 'Ductless system' }, { img: '../assets/ac-condenser.jpg', tag: 'Recent Friar\'s install' }];
+    ratingType = 'mini';
+  } else if (need === 'heat' && fuel === 'gas') {
+    name = 'Gas Furnace';
+    badge = 'Sized for ' + ton + ' Ton';
+    specs = ['High-efficiency gas furnace', 'Sized with a load calculation for your home', 'Thermostat-compatible | Professional installation'];
+    photos = [{ img: '../assets/gas-furnace.jpg', tag: 'Recent Friar\'s install' }];
+    ratingType = 'afue';
+  } else if (fuel === 'gas') {
+    name = need === 'cool' ? 'Central Air Conditioner' : 'Gas Furnace + AC System';
+    badge = ton + ' Ton';
+    specs = need === 'cool'
+      ? ['High-efficiency AC condenser', 'Matched indoor coil for your existing furnace', 'Thermostat-compatible | Professional installation']
+      : ['High-efficiency AC condenser | Heat &amp; Cool', 'Matched gas furnace and indoor coil', 'Thermostat-compatible | Professional installation'];
+    photos = need === 'cool'
+      ? [{ img: '../assets/ac-condenser.jpg', tag: 'Recent Friar\'s install' }]
+      : [{ img: '../assets/ac-condenser.jpg', tag: 'Outdoor unit' }, { img: '../assets/gas-furnace.jpg', tag: 'Indoor furnace' }];
+    ratingType = 'seer';
+  } else {
+    name = need === 'cool' ? 'Central AC + Air Handler' : 'Heat Pump + Air Handler';
+    badge = ton + ' Ton';
+    specs = need === 'cool'
+      ? ['High-efficiency AC condenser', 'Matched electric air handler', 'Thermostat-compatible | Professional installation']
+      : ['All-electric heat pump | Heat &amp; Cool', 'Matched electric air handler', 'Thermostat-compatible | Professional installation'];
+    photos = [{ img: '../assets/ac-condenser.jpg', tag: 'Recent Friar\'s install' }];
+    ratingType = 'seer';
+  }
+  if (home === 'Mobile') specs.push('Mobile-home compatible installation');
+
+  $('sysName').textContent = name;
+  $('sysBadge').textContent = badge;
+  $('specs').innerHTML = specs.map(function (s) { return '<li>' + TICK + '<span>' + s + '</span></li>'; }).join('');
+  var whenTxt = { 'Tomorrow!': 'as soon as <b>tomorrow</b>', 'Within two weeks': '<b>within two weeks</b>', 'More than two weeks': 'in <b>more than two weeks</b>', 'Not sure, still planning': '<b>still planning</b> — no rush' }[when];
+  $('when').innerHTML = whenTxt ? 'Your timeline: ' + whenTxt : 'Fast scheduling available';
+
+  /* gallery */
+  var g = $('gallery');
+  g.innerHTML = photos.map(function (p, i) {
+    return '<div class="slide' + (p.art ? ' art' : '') + (i === 0 ? ' on' : '') + '">' + (p.art || '<img src="' + p.img + '" alt="' + esc(name) + '">') + '<span class="tag">' + p.tag + '</span></div>';
+  }).join('') + (photos.length > 1
+    ? '<button class="gnav l" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 6l-6 6 6 6"/></svg></button><button class="gnav r" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 6l6 6-6 6"/></svg></button><div class="dots">' + photos.map(function (_, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>'
+    : '');
+  if (photos.length > 1) {
+    var cur = 0, slides = g.querySelectorAll('.slide'), dots = g.querySelectorAll('.dots i');
+    var show = function (n) { cur = (n + slides.length) % slides.length; slides.forEach(function (s, i) { s.classList.toggle('on', i === cur); }); dots.forEach(function (d, i) { d.classList.toggle('on', i === cur); }); };
+    g.querySelector('.l').onclick = function () { show(cur - 1); };
+    g.querySelector('.r').onclick = function () { show(cur + 1); };
+  }
+
+  /* pricing */
+  var price = C.priceFor(ton, home);
+  var F = C.financing;
+  var moTxt = function (p, f) { return C.money(C.monthly(p, f.years, f.apr)); };
+  var termTxt = function (f) { return f.years + 'yr | ' + f.apr + '%'; };
+  function paintPrice(p) {
+    $('mo0').textContent = moTxt(p, F[0]);
+    $('term0').textContent = termTxt(F[0]);
+    $('price').textContent = C.money(p);
+    $('mo1').textContent = moTxt(p, F[1]) + '/mo'; $('term1').textContent = termTxt(F[1]);
+    $('mo2').textContent = moTxt(p, F[2]) + '/mo'; $('term2').textContent = termTxt(F[2]);
+  }
+  paintPrice(price);
+
+  /* efficiency slider */
+  var TIERS = {
+    seer: { lbl: 'Cooling efficiency', save: 'Energy savings vs. 10 SEER', tiers: [['14.3 SEER2', 30], ['16 SEER2', 38], ['20 SEER2', 50]] },
+    mini: { lbl: 'Cooling efficiency', save: 'Energy savings vs. 10 SEER', tiers: [['18 SEER2', 44], ['21 SEER2', 52], ['24 SEER2', 58]] },
+    afue: { lbl: 'Furnace efficiency', save: 'Fuel savings vs. 65% AFUE', tiers: [['80% AFUE', 19], ['96% AFUE', 32], ['98% AFUE', 34]] }
+  }[ratingType];
+  $('ratingLbl').textContent = TIERS.lbl;
+  $('saveLbl').textContent = TIERS.save;
+  var eff = $('eff'), chip = $('chip');
+  function paintEff() {
+    var i = +eff.value, t = TIERS.tiers[i], add = (C.upgradeAddOns || [])[i];
+    var pct = i * 50;
+    eff.style.setProperty('--p', pct + '%');
+    chip.style.left = 'calc(' + pct + '% + ' + (13 - pct * 0.26) + 'px)';
+    $('rating').textContent = t[0];
+    $('save').textContent = t[1] + '%';
+    if (add === null || add === undefined) { chip.textContent = 'Quoted at visit'; paintPrice(price); }
+    else { chip.textContent = C.money(price + add); paintPrice(price + add); }
+  }
+  eff.addEventListener('input', paintEff);
+  paintEff();
+
+  /* booking */
+  var area = $('bookArea');
+  if (C.calendarEmbedUrl) {
+    area.innerHTML = '<iframe src="' + esc(C.calendarEmbedUrl) + '" title="Book your free measurement appointment" loading="lazy"></iframe>';
+  } else {
+    var I = {
+      cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+      tel: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
+      sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'
+    };
+    area.innerHTML = '<div class="bookopts">' +
+      '<a href="' + C.bookUrl + '" target="_blank" rel="noopener"><span class="ic">' + I.cal + '</span><span><b>Book online</b><small>Pick a time that works for you</small></span></a>' +
+      '<a href="tel:' + C.phoneTel + '"><span class="ic">' + I.tel + '</span><span><b>Call ' + esc(C.phoneDisplay) + '</b><small>Talk to our team now</small></span></a>' +
+      '<a href="sms:' + C.phoneTel + '"><span class="ic">' + I.sms + '</span><span><b>Text us</b><small>Quick replies, no pressure</small></span></a>' +
+      '</div>';
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instant HVAC Estimate | Friar's Heating & Air — San Diego</title>
+<meta name="description" content="Get an instant heating & air conditioning estimate from Friar's Heating & Air in about 60 seconds.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+
+  .progress { height: 5px; background: var(--line); }
+  .progress span { display: block; height: 100%; width: 0; background: var(--orange); transition: width .4s ease; }
+
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 16px 96px; position: relative; overflow: hidden; }
+
+  .step { width: 100%; max-width: 760px; display: none; }
+  .step.active { display: block; animation: in .45s cubic-bezier(.2,.7,.2,1) both; }
+  .step.back.active { animation-name: inBack; }
+  @keyframes in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  @keyframes inBack { from { opacity: 0; transform: translateY(-28px); } to { opacity: 1; transform: none; } }
+
+  .qnum { display: inline-flex; align-items: center; gap: 6px; color: var(--orange); font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .qnum svg { width: 14px; height: 14px; }
+  h1.q { font-family: var(--display); font-weight: 700; color: var(--brown); font-size: clamp(32px, 5vw, 46px); line-height: 1.02; margin: 0 0 10px; letter-spacing: .01em; }
+  h1.q .req { color: var(--orange); }
+  p.desc { margin: 0 0 26px; color: var(--muted); font-size: 16px; line-height: 1.55; max-width: 620px; }
+
+  /* picture choices */
+  .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .pic {
+    position: relative; background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius);
+    padding: 18px 12px 12px; cursor: pointer; text-align: left; font: inherit; color: inherit;
+    display: flex; flex-direction: column; gap: 12px; transition: border-color .15s, transform .15s, box-shadow .15s;
+  }
+  .pic:hover { border-color: var(--olive); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .pic .art { height: 96px; display: grid; place-items: center; }
+  .pic .art svg { width: 84px; height: 84px; }
+  .pic .lbl { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 15px; }
+  .key {
+    flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px;
+    border: 1.5px solid var(--olive); color: var(--olive-dark); font-size: 12px; font-weight: 700; background: #fff;
+  }
+  .pic.sel, .opt.sel { border-color: var(--orange); background: var(--orange-soft); }
+  .pic.sel .key, .opt.sel .key { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .pic .check { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--orange); color: #fff; display: none; place-items: center; }
+  .pic.sel .check { display: grid; }
+
+  /* list choices */
+  .opts { display: grid; gap: 10px; max-width: 460px; }
+  .opts.two { grid-template-columns: 1fr 1fr; max-width: 560px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 10px;
+    border: 2px solid var(--line); background: var(--paper); cursor: pointer; font: inherit; font-size: 16px;
+    color: var(--ink); text-align: left; transition: border-color .15s, background .15s;
+  }
+  .opt:hover { border-color: var(--olive); }
+
+  /* text inputs */
+  .fields { display: grid; gap: 22px; max-width: 560px; }
+  .fields.two { grid-template-columns: 1fr 1fr; }
+  label.f { display: block; }
+  label.f span { display: block; font-size: 14px; font-weight: 600; color: var(--brown); margin-bottom: 4px; }
+  .inp {
+    width: 100%; font: inherit; font-size: 24px; color: var(--brown-ink); padding: 8px 2px;
+    border: 0; border-bottom: 2px solid #d8c7b0; background: transparent; outline: none; border-radius: 0;
+    transition: border-color .15s;
+  }
+  .inp::placeholder { color: #c9b7a2; }
+  .inp:focus { border-bottom-color: var(--orange); }
+  .inp.bad { border-bottom-color: #b3261e; }
+
+  .err { display: none; margin-top: 14px; color: #b3261e; font-size: 14px; font-weight: 500; align-items: center; gap: 6px; background: #fdecea; padding: 8px 12px; border-radius: 8px; width: fit-content; }
+  .err.show { display: inline-flex; }
+
+  .okrow { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+  .okrow .hint { font-size: 13px; color: var(--muted); }
+  .okrow .hint b { font-weight: 600; }
+
+  /* consent */
+  .legal { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; font-size: 14px; line-height: 1.6; color: var(--muted); max-width: 620px; margin-bottom: 22px; }
+
+  /* out-of-area + loading */
+  .center { text-align: center; margin: 0 auto; }
+  .center p.desc { margin-left: auto; margin-right: auto; }
+  .center .okrow { justify-content: center; flex-wrap: wrap; }
+  .spinner { width: 54px; height: 54px; border-radius: 50%; border: 5px solid var(--line); border-top-color: var(--orange); margin: 0 auto 22px; animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* bottom nav */
+  .nav { position: fixed; right: 18px; bottom: 18px; display: flex; gap: 2px; z-index: 10; }
+  .nav button { width: 40px; height: 36px; border: 0; background: var(--brown); color: #fff; cursor: pointer; display: grid; place-items: center; }
+  .nav button:first-child { border-radius: 8px 0 0 8px; }
+  .nav button:last-child { border-radius: 0 8px 8px 0; }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .nav svg { width: 18px; height: 18px; }
+  .trust { position: fixed; left: 18px; bottom: 22px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .trust svg { width: 16px; height: 16px; color: var(--olive-dark); }
+
+  @media (max-width: 560px) {
+    main { align-items: flex-start; padding-top: 28px; }
+    .pics { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pic .art { height: 72px; }
+    .pic .art svg { width: 64px; height: 64px; }
+    .opts.two, .fields.two { grid-template-columns: 1fr; }
+    .trust, .okrow .hint { display: none; }
+    .inp { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="https://friarsair.com" aria-label="Friar's Heating & Air home"><img src="assets/logo.png" alt="Friar's Heating & Air"></a>
+  <div class="actions">
+    <a class="btn olive" id="callTop" href="tel:+16193171730">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+      <span class="hide-sm">Call (619) 317-1730</span>
+    </a>
+  </div>
+</header>
+<div class="progress" role="progressbar" aria-label="Form progress" aria-valuemin="0" aria-valuemax="100"><span id="bar"></span></div>
+
+<main id="stage"></main>
+
+<div class="trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Veteran &amp; family-owned · 40+ years experience</div>
+<nav class="nav" aria-label="Question navigation">
+  <button id="prev" aria-label="Previous question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 15l6-6 6 6"/></svg></button>
+  <button id="next" aria-label="Next question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
+</nav>
+
+<script src="assets/config.js"></script>
+<script>
+(function () {
+  var C = window.FRIARS;
+
+  /* ---------------- icons (brand-colored line art) ---------------- */
+  var B = '#5a2714', O = '#cd511d', G = '#a0aa74';
+  function svg(inner) { return '<svg viewBox="0 0 64 64" fill="none" stroke="' + B + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">' + inner + '</svg>'; }
+  var ICON = {
+    house: svg('<path d="M10 30L32 12l22 18" stroke="' + O + '"/><path d="M15 26v26h34V26"/><path d="M27 52V38h10v14"/><rect x="40" y="32" width="5" height="5"/><rect x="19" y="32" width="5" height="5"/><path d="M42 18v-5h5v9"/>'),
+    condo: svg('<rect x="16" y="10" width="32" height="44" rx="1"/><path d="M12 54h40"/><path d="M16 10h32" stroke="' + O + '" stroke-width="4"/><path d="M22 18h5M37 18h5M22 26h5M37 26h5M22 34h5M37 34h5"/><path d="M28 54V44h8v10"/>'),
+    mobile: svg('<rect x="8" y="20" width="44" height="24" rx="2"/><path d="M8 26h44" stroke="' + O + '"/><path d="M52 38h5"/><circle cx="20" cy="48" r="4"/><circle cx="32" cy="48" r="4"/><rect x="14" y="31" width="8" height="6"/><rect x="38" y="31" width="8" height="13"/>'),
+    townhome: svg('<path d="M6 32L20 20l14 12" stroke="' + O + '"/><path d="M30 28l14-12 14 12" stroke="' + O + '"/><path d="M10 29v23h44V26"/><path d="M34 32v20"/><path d="M17 52V42h6v10M41 52V42h6v10"/>'),
+    central: svg('<rect x="12" y="14" width="40" height="38" rx="3"/><circle cx="32" cy="33" r="12"/><path d="M32 21v24M20 33h24M23.5 24.5l17 17M40.5 24.5l-17 17" stroke="' + O + '" stroke-width="1.8"/><path d="M12 20h40"/><path d="M18 52v4M46 52v4"/>'),
+    ductless: svg('<rect x="8" y="16" width="48" height="16" rx="5"/><path d="M14 27h36" stroke="' + O + '"/><path d="M18 40c0 4-3 4-3 8M32 40c0 4-3 4-3 8M46 40c0 4-3 4-3 8" stroke="' + G + '"/><circle cx="49" cy="21" r="1.4" fill="' + O + '" stroke="none"/>'),
+    gas: svg('<rect x="14" y="10" width="36" height="44" rx="2"/><path d="M14 20h36"/><rect x="22" y="28" width="20" height="18" rx="2"/><path d="M32 44c-4 0-5.5-3-5.5-5 0-3.5 3.5-4.5 3.5-8 3 2 7.5 5 7.5 8.5 0 2.5-2 4.5-5.5 4.5z" stroke="' + O + '" fill="' + O + '" fill-opacity=".15"/>'),
+    electric: svg('<rect x="14" y="10" width="36" height="44" rx="2"/><path d="M14 20h36"/><path d="M35 26l-9 13h7l-3 11 10-15h-7z" stroke="' + O + '" fill="' + O + '" fill-opacity=".15"/>'),
+    both: svg('<path d="M22 50c-6.5 0-9-4.5-9-8 0-6 5.5-7.5 5.5-13 5 3.2 12.5 8.2 12.5 14 0 4-3.3 7-9 7z" stroke="' + O + '" fill="' + O + '" fill-opacity=".12"/><path d="M45 12v30M32 27h26M36 18l18 18M54 18L36 36" stroke="' + G + '"/>'),
+    heat: svg('<path d="M32 56c-10 0-14-7-14-12.5 0-9.5 8.5-12 8.5-20.5 8 5 19.5 13 19.5 22 0 6.5-5 11-14 11z" stroke="' + O + '" fill="' + O + '" fill-opacity=".12"/><path d="M32 48c-3.5 0-5-2.5-5-4.5 0-3 3-4 3-7 3 2 7 4.5 7 7.5 0 2.4-1.8 4-5 4z" stroke="' + O + '"/>'),
+    cool: svg('<path d="M32 8v48M11 20l42 24M53 20L11 44" stroke="' + G + '"/><path d="M26 12l6 6 6-6M26 52l6-6 6 6M10 28l8-2-2-8M54 36l-8 2 2 8M54 28l-8-2 2-8M10 36l8 2-2 8" stroke="' + B + '"/>')
+  };
+  var CHECK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-9"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var WARN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2L1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg>';
+
+  /* ---------------- questions (mirrors the original form flow) ---------------- */
+  var isDuctless = function (a) { return a.system === 'Ductless System'; };
+  var isCentral = function (a) { return a.system === 'Central Air System'; };
+
+  var STEPS = [
+    { id: 'home', type: 'pics', title: 'Select your home type', req: true,
+      desc: "Let's start with a few quick details so we can give you an accurate estimate! This should only take about 60 seconds.",
+      choices: [['Single-Family', 'house'], ['Condo', 'condo'], ['Mobile', 'mobile'], ['Townhome', 'townhome']] },
+    { id: 'system', type: 'pics', title: 'What type of system are you looking for?', req: true,
+      desc: 'A Central Air System heats and cools the whole home through hidden ductwork. A Ductless / Mini-Split System heats and cools one room or specific zones without ducts.',
+      choices: [['Central Air System', 'central'], ['Ductless System', 'ductless']] },
+    { id: 'rooms', type: 'list', title: 'How many rooms or zones do you want to heat and cool?', req: true, show: isDuctless,
+      desc: 'Select the number of rooms you need comfort in — this helps us size your system right.',
+      choices: ['1 Room', '2 Rooms', '3 Rooms', '4 Rooms', '5 Rooms', '6 Rooms'], cols: 2 },
+    { id: 'fuel', type: 'pics', title: 'Which type of system do you have — or want?', req: true, show: isCentral,
+      desc: 'Most homes use gas (it’s usually more affordable).',
+      choices: [['Gas (Furnace)', 'gas'], ['Electric (Air Handler)', 'electric']] },
+    { id: 'need', type: 'pics', title: 'Are you looking for heating or cooling?', req: true, show: isCentral,
+      desc: 'What do you need help with — staying warm, staying cool, or both?',
+      choices: [['Heating & AC', 'both'], ['Heating Only', 'heat'], ['AC Only', 'cool']] },
+    { id: 'sqft', type: 'list', title: 'Approximate home size', req: true, show: isCentral,
+      desc: "About how big is your home in square feet? This helps us estimate what size system you'll need.",
+      choices: Object.keys(C.sqftToTon), cols: 2 },
+    { id: 'timeline', type: 'list', title: 'When are you hoping to get this done?', req: true,
+      desc: 'Let us know your ideal timeline so we can match you with the right availability.',
+      choices: ['Tomorrow!', 'Within two weeks', 'More than two weeks', 'Not sure, still planning'] },
+    { id: 'year', type: 'number', title: 'What year was your home built?', req: false,
+      desc: 'This helps us understand the insulation and efficiency needs of your home.', placeholder: 'e.g. 1987' },
+    { id: 'zip', type: 'zip', title: "What's your ZIP code?", req: true,
+      desc: 'We’ll use this to confirm we service your area.', placeholder: '92108' },
+    { id: 'name', type: 'name', title: "What's your name?", req: true,
+      desc: 'We’ll personalize your quote — just need your first and last name.' },
+    { id: 'contact', type: 'contact', req: true,
+      title: function (a) { return (a.first ? esc(a.first) + ', good' : 'Good') + ' news — your quote is ready!'; },
+      desc: 'Where should we send it?' },
+    { id: 'consent', type: 'legal', title: 'May we contact you about your estimate?', req: true,
+      desc: '' }
+  ];
+
+  var answers = {};
+  var hidden = {};
+  var qs = new URLSearchParams(location.search);
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid'].forEach(function (k) { if (qs.get(k)) hidden[k] = qs.get(k); });
+
+  var stage = document.getElementById('stage');
+  var bar = document.getElementById('bar');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var current = 0;
+  var mode = 'q'; // q | outside | loading
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function visible() { return STEPS.filter(function (s) { return !s.show || s.show(answers); }); }
+  function letter(i) { return String.fromCharCode(65 + i); }
+
+  function render(dir) {
+    var steps = visible();
+    var s = steps[current];
+    var pct = Math.round((current / steps.length) * 100);
+    bar.style.width = pct + '%';
+    bar.parentNode.setAttribute('aria-valuenow', pct);
+    prevBtn.disabled = current === 0 && mode === 'q';
+    nextBtn.disabled = mode !== 'q';
+
+    var title = typeof s.title === 'function' ? s.title(answers) : esc(s.title);
+    var html = '<section class="step active' + (dir === 'back' ? ' back' : '') + '" data-id="' + s.id + '">' +
+      '<div class="qnum">' + (current + 1) + ' ' + ARROW + '</div>' +
+      '<h1 class="q" id="qt">' + title + (s.req ? '<span class="req">*</span>' : '') + '</h1>' +
+      (s.desc ? '<p class="desc">' + esc(s.desc) + '</p>' : '');
+
+    if (s.type === 'pics') {
+      html += '<div class="pics" role="radiogroup" aria-labelledby="qt">' + s.choices.map(function (c, i) {
+        var sel = answers[s.id] === c[0];
+        return '<button type="button" role="radio" aria-checked="' + sel + '" class="pic' + (sel ? ' sel' : '') + '" data-v="' + esc(c[0]) + '">' +
+          '<span class="check">' + CHECK + '</span><span class="art">' + ICON[c[1]] + '</span>' +
+          '<span class="lbl"><span class="key">' + letter(i) + '</span>' + esc(c[0]) + '</span></button>';
+      }).join('') + '</div>';
+    } else if (s.type === 'list') {
+      html += '<div class="opts' + (s.cols === 2 ? ' two' : '') + '" role="radiogroup" aria-labelledby="qt">' + s.choices.map(function (c, i) {
+        var sel = answers[s.id] === c;
+        return '<button type="button" role="radio" aria-checked="' + sel + '" class="opt' + (sel ? ' sel' : '') + '" data-v="' + esc(c) + '"><span class="key">' + letter(i) + '</span>' + esc(c) + '</button>';
+      }).join('') + '</div>';
+    } else if (s.type === 'number' || s.type === 'zip') {
+      html += '<div class="fields"><input class="inp" id="f_' + s.id + '" inputmode="numeric" autocomplete="' + (s.type === 'zip' ? 'postal-code' : 'off') + '" maxlength="' + (s.type === 'zip' ? 5 : 4) + '" placeholder="' + s.placeholder + '" value="' + esc(answers[s.id] || '') + '" aria-labelledby="qt"></div>';
+    } else if (s.type === 'name') {
+      html += '<div class="fields two">' +
+        '<label class="f"><span>First name *</span><input class="inp" id="f_first" autocomplete="given-name" placeholder="Jane" value="' + esc(answers.first || '') + '"></label>' +
+        '<label class="f"><span>Last name *</span><input class="inp" id="f_last" autocomplete="family-name" placeholder="Smith" value="' + esc(answers.last || '') + '"></label></div>';
+    } else if (s.type === 'contact') {
+      html += '<div class="fields">' +
+        '<label class="f"><span>Phone number *</span><input class="inp" id="f_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(619) 555-0123" value="' + esc(answers.phone || '') + '"></label>' +
+        '<label class="f"><span>Email *</span><input class="inp" id="f_email" type="email" autocomplete="email" placeholder="name@example.com" value="' + esc(answers.email || '') + '"></label></div>';
+    } else if (s.type === 'legal') {
+      html += '<div class="legal">I agree to receive calls and texts from ' + esc(C.company) + ' about my estimate and promotional offers at the number provided. Consent is not a condition of purchase. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.</div>' +
+        '<div class="opts" role="radiogroup" aria-labelledby="qt">' +
+        ['I accept', "I don't accept"].map(function (c, i) {
+          var sel = answers.consent === c;
+          return '<button type="button" role="radio" aria-checked="' + sel + '" class="opt' + (sel ? ' sel' : '') + '" data-v="' + c + '"><span class="key">' + letter(i) + '</span>' + c + '</button>';
+        }).join('') + '</div>';
+    }
+
+    var last = current === steps.length - 1;
+    var auto = s.type === 'pics' || s.type === 'list';
+    html += '<div class="err" id="err" role="alert">' + WARN + '<span></span></div>' +
+      '<div class="okrow">' + (auto && !answers[s.id] ? '' : '<button class="btn" id="ok" type="button">' + (last ? 'Get My Estimate' : 'OK') + (last ? '' : ' ' + CHECK) + '</button>') +
+      '<span class="hint">' + (auto ? 'Press <b>' + letter(0) + '</b>–<b>' + letter(s.choices ? s.choices.length - 1 : 1) + '</b> to choose' : 'press <b>Enter ↵</b>') + '</span></div>' +
+      '</section>';
+
+    stage.innerHTML = html;
+    wire(s);
+  }
+
+  function showErr(msg) {
+    var e = document.getElementById('err');
+    e.querySelector('span').textContent = msg;
+    e.classList.add('show');
+  }
+
+  function wire(s) {
+    stage.querySelectorAll('[data-v]').forEach(function (b) {
+      b.addEventListener('click', function () { choose(s, b.getAttribute('data-v')); });
+    });
+    var ok = document.getElementById('ok');
+    if (ok) ok.addEventListener('click', submitStep);
+    var first = stage.querySelector('.inp');
+    if (first) {
+      setTimeout(function () { first.focus({ preventScroll: true }); }, 60);
+      stage.querySelectorAll('.inp').forEach(function (inp) {
+        inp.addEventListener('input', function () {
+          inp.classList.remove('bad');
+          document.getElementById('err').classList.remove('show');
+          if (inp.id === 'f_zip' || inp.id === 'f_year') inp.value = inp.value.replace(/\D/g, '');
+          if (inp.id === 'f_phone') inp.value = fmtPhone(inp.value);
+        });
+      });
+    }
+  }
+
+  function fmtPhone(v) {
+    var d = v.replace(/\D/g, '').replace(/^1/, '').slice(0, 10);
+    if (d.length < 4) return d;
+    if (d.length < 7) return '(' + d.slice(0, 3) + ') ' + d.slice(3);
+    return '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6);
+  }
+
+  function choose(s, v) {
+    answers[s.id] = v;
+    stage.querySelectorAll('[data-v]').forEach(function (b) {
+      var on = b.getAttribute('data-v') === v;
+      b.classList.toggle('sel', on);
+      b.setAttribute('aria-checked', on);
+    });
+    if (s.id === 'consent' && v !== 'I accept') {
+      showErr('We need your OK to send your estimate. You can also call us at ' + C.phoneDisplay + '.');
+      return;
+    }
+    setTimeout(submitStep, 320);
+  }
+
+  function submitStep() {
+    var steps = visible();
+    var s = steps[current];
+    var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+
+    if (s.type === 'pics' || s.type === 'list' || s.type === 'legal') {
+      if (!answers[s.id]) return showErr('Please make a selection');
+      if (s.type === 'legal' && answers.consent !== 'I accept') return showErr('We need your OK to send your estimate. You can also call us at ' + C.phoneDisplay + '.');
+    }
+    if (s.type === 'number') {
+      var y = val('f_year');
+      if (y && (y < 1800 || y > new Date().getFullYear())) { document.getElementById('f_year').classList.add('bad'); return showErr('Please enter a valid year (or leave it blank)'); }
+      answers.year = y;
+    }
+    if (s.type === 'zip') {
+      var z = val('f_zip');
+      if (!/^\d{5}$/.test(z)) { document.getElementById('f_zip').classList.add('bad'); return showErr('Please enter a 5-digit ZIP code'); }
+      answers.zip = z;
+      if (!C.inArea(z)) return outside();
+    }
+    if (s.type === 'name') {
+      var f = val('f_first'), l = val('f_last');
+      if (!f) { document.getElementById('f_first').classList.add('bad'); return showErr('Please fill in your first name'); }
+      if (!l) { document.getElementById('f_last').classList.add('bad'); return showErr('Please fill in your last name'); }
+      answers.first = f; answers.last = l;
+    }
+    if (s.type === 'contact') {
+      var p = val('f_phone'), e = val('f_email');
+      if (p.replace(/\D/g, '').length !== 10) { document.getElementById('f_phone').classList.add('bad'); return showErr('Please enter a valid 10-digit phone number'); }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) { document.getElementById('f_email').classList.add('bad'); return showErr('Please enter a valid email address'); }
+      answers.phone = p; answers.email = e;
+    }
+
+    if (current < steps.length - 1) { current++; render('fwd'); }
+    else finish();
+  }
+
+  function goBack() {
+    if (mode !== 'q') { mode = 'q'; render('back'); return; }
+    if (current > 0) { current--; render('back'); }
+  }
+
+  function outside() {
+    mode = 'outside';
+    prevBtn.disabled = false; nextBtn.disabled = true;
+    stage.innerHTML = '<section class="step active center">' +
+      '<h1 class="q">Sorry, we couldn’t confirm your area</h1>' +
+      '<p class="desc">ZIP ' + esc(answers.zip) + ' may be outside our usual service area. Please give us a call at ' + esc(C.phoneDisplay) + ' and we’ll see how we can help — or try a different ZIP code.</p>' +
+      '<div class="okrow"><a class="btn" href="tel:' + C.phoneTel + '">Call ' + esc(C.phoneDisplay) + '</a><button class="btn ghost" id="retry" type="button">Try another ZIP</button></div></section>';
+    document.getElementById('retry').addEventListener('click', goBack);
+  }
+
+  function estimateParams() {
+    var central = isCentral(answers);
+    var zones = central ? 0 : parseInt(answers.rooms, 10) || 1;
+    var ton = central ? (C.sqftToTon[answers.sqft] || 3) : (C.zonesToTon[zones] || 3);
+    var fuel = central ? (answers.fuel === 'Electric (Air Handler)' ? 'electric' : 'gas') : 'electric';
+    var need = central ? ({ 'Heating & AC': 'both', 'Heating Only': 'heat', 'AC Only': 'cool' })[answers.need] : 'both';
+    return { sys: central ? 'central' : 'ductless', fuel: fuel, need: need, ton: ton, zones: zones, home: answers.home, when: answers.timeline, price: C.priceFor(ton, answers.home) };
+  }
+
+  function finish() {
+    mode = 'loading';
+    bar.style.width = '100%';
+    prevBtn.disabled = true; nextBtn.disabled = true;
+    stage.innerHTML = '<section class="step active center"><div class="spinner" aria-hidden="true"></div><h1 class="q">Building your estimate…</h1><p class="desc">Matching your home to the right system size.</p></section>';
+
+    var est = estimateParams();
+    var payload = {
+      submitted_at: new Date().toISOString(),
+      first_name: answers.first, last_name: answers.last, phone: answers.phone, email: answers.email, sms_consent: answers.consent === 'I accept',
+      zip: answers.zip, home_type: answers.home, system_type: answers.system, rooms: answers.rooms || '', fuel: answers.fuel || '', heating_cooling: answers.need || '',
+      home_size: answers.sqft || '', timeline: answers.timeline, year_built: answers.year || '',
+      estimate_tons: est.ton, estimate_price: est.price, page: location.href
+    };
+    Object.keys(hidden).forEach(function (k) { payload[k] = hidden[k]; });
+
+    var q = new URLSearchParams({ fname: answers.first, sys: est.sys, fuel: est.fuel, need: est.need, ton: est.ton, zones: est.zones, home: est.home || '', when: est.when || '' });
+    if (hidden.fbclid) q.set('fbclid', hidden.fbclid);
+    if (hidden.gclid) q.set('gclid', hidden.gclid);
+    var go = function () { location.href = 'estimate/?' + q.toString(); };
+
+    if (C.webhookUrl) {
+      fetch(C.webhookUrl, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(payload) })
+        .catch(function () {}).then(function () { setTimeout(go, 600); });
+    } else {
+      setTimeout(go, 1400);
+    }
+  }
+
+  prevBtn.addEventListener('click', goBack);
+  nextBtn.addEventListener('click', submitStep);
+
+  document.addEventListener('keydown', function (e) {
+    if (mode !== 'q' || e.metaKey || e.ctrlKey || e.altKey) return;
+    var s = visible()[current];
+    var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+    if (e.key === 'Enter') { e.preventDefault(); submitStep(); return; }
+    if (typing) return;
+    var choices = s.type === 'legal' ? ['I accept', "I don't accept"] : s.choices;
+    if (!choices) return;
+    var idx = e.key.toUpperCase().charCodeAt(0) - 65;
+    if (e.key.length === 1 && idx >= 0 && idx < choices.length) {
+      var c = choices[idx];
+      choose(s, Array.isArray(c) ? c[0] : c);
+    }
+  });
+
+  render('fwd');
+})();
+</script>
+</body>
+</html>

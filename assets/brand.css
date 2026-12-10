@@ -1,0 +1,63 @@
+/* Friar's Heating & Air — shared brand tokens */
+:root {
+  --orange: #cd511d;
+  --orange-dark: #a9400f;
+  --orange-soft: #fbe6da;
+  --brown: #5a2714;
+  --brown-ink: #3a190c;
+  --olive: #a0aa74;
+  --olive-dark: #737d4c;
+  --cream: #faf2e5;
+  --paper: #fffdf9;
+  --ink: #33241d;
+  --muted: #7a6559;
+  --line: #ecdfcc;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(58, 25, 12, .06), 0 8px 24px rgba(58, 25, 12, .07);
+  --display: "Passion One", "Arial Black", sans-serif;
+  --body: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--body);
+  color: var(--ink);
+  background: var(--cream);
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px clamp(16px, 4vw, 40px);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.topbar .logo img { height: 58px; width: auto; }
+.topbar .actions { display: flex; gap: 10px; align-items: center; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: var(--display); font-size: 19px; letter-spacing: .04em; text-transform: uppercase;
+  padding: 12px 22px; border-radius: 10px; border: 0; cursor: pointer; text-decoration: none;
+  background: var(--orange); color: #fff;
+  box-shadow: 0 2px 0 var(--orange-dark);
+  transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.btn:hover { background: var(--orange-dark); }
+.btn:active { transform: translateY(1px); box-shadow: none; }
+.btn:focus-visible { outline: 3px solid var(--brown); outline-offset: 2px; }
+.btn.olive { background: var(--olive); box-shadow: 0 2px 0 var(--olive-dark); }
+.btn.olive:hover { background: var(--olive-dark); }
+.btn.ghost { background: transparent; color: var(--brown); border: 2px solid var(--brown); box-shadow: none; }
+.btn.ghost:hover { background: var(--brown); color: #fff; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+
+@media (max-width: 560px) {
+  .topbar .logo img { height: 46px; }
+  .topbar .btn { font-size: 16px; padding: 10px 14px; }
+  .topbar .hide-sm { display: none; }
+}
